@@ -1,0 +1,29 @@
+# Required check gate, test half (nur Build (Lockfile veraltet, npm install)); the status comes from gate-urteil.yml.
+name: gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: gate-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Prüfbefehl
+        env:
+          # A pull request checks out its merge commit onto the current base branch; HEAD^1 is that base.
+          # pull_request.base.sha stays at the base of the opening event and would count newer base commits.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          set -o pipefail
+          npm install --no-audit --no-fund && npm run build
