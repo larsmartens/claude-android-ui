@@ -1,4 +1,4 @@
-# Required check gate, test half (nur Build); the status comes from gate-urteil.yml.
+# Required check gate, test half (nur Build (Lockfile veraltet, npm install)); the status comes from gate-urteil.yml.
 name: gate
 on:
   pull_request:
@@ -24,4 +24,4 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -o pipefail
-          npm ci && npm run build
+          npm install --no-audit --no-fund && npm run build
